@@ -26,6 +26,7 @@ const ctx = await createContext({ forceSim: flag('--sim') });
 const app = createApp(ctx);
 
 let server;
+export { server, ctx };
 if (useHttp) {
   server = http.createServer(app);
 } else {

@@ -2,7 +2,7 @@
 
 **Turn a string of Christmas lights into a 3D display.** Scan your tree with a phone, check where each LED landed, then send waves, spirals, paintings and animations through the branches.
 
-[**Try the live demo**](https://jacobmgoodnight.github.io/treemapper-studio/) · [Quick start](QUICKSTART.md) · [Full guide](docs/GUIDE.md) · [iPhone scanner](ios/README.md) · [Troubleshooting](docs/GUIDE.md#troubleshooting)
+[**Download for Windows x64**](https://github.com/jacobmgoodnight/TreeMapper-WLED/releases/latest/download/TreeMapper-Windows-x64.exe) · [**Try the live demo**](https://jacobmgoodnight.github.io/treemapper-studio/) · [Quick start](QUICKSTART.md) · [Full guide](docs/GUIDE.md) · [iPhone scanner](ios/README.md) · [Troubleshooting](docs/GUIDE.md#troubleshooting)
 
 [![TreeMapper Studio with a glowing tree, scene library and animation controls](docs/images/studio.png)](https://jacobmgoodnight.github.io/treemapper-studio/)
 
@@ -10,11 +10,22 @@
 
 | Goal | What you need | First step |
 | --- | --- | --- |
+| Install the full app on Windows | A 64-bit Windows PC | [Download the installer](https://github.com/jacobmgoodnight/TreeMapper-WLED/releases/latest/download/TreeMapper-Windows-x64.exe) and run it. Node.js is included. |
 | Play with the effects | A browser | [Open Studio](https://jacobmgoodnight.github.io/treemapper-studio/) and try any of 40 scenes. |
 | Try the full scanning workflow | A computer with Node.js 22 or newer | Run the simulator below. It includes a virtual camera and controller. |
 | Map real lights | Addressable LEDs on WLED, a phone with a steady support and a computer on the same trusted network | Follow the [quick start](QUICKSTART.md). |
 
-### Run the simulator
+### Install on Windows
+
+Run the installer to open TreeMapper in your browser. Use the **TreeMapper** shortcut on the desktop or Start menu next time. Keep its console open while mapping or playing effects. Press **Ctrl+C** there to stop the server.
+
+![TreeMapper desktop app showing a simulated tree beside the scene library, preview controls and navigation](docs/images/desktop.png)
+
+The installer has no Windows publisher certificate, so SmartScreen may flag it. Download only from [GitHub Releases](https://github.com/jacobmgoodnight/TreeMapper-WLED/releases/latest), where you can compare the SHA-256 checksum. For video imports, install FFmpeg and ffprobe separately.
+
+The Windows app checks GitHub at startup and daily. It verifies the release signature and checksum, then installs the update on your next launch. It leaves running shows alone. See **Connect** for the version and [Windows setup](windows/README.md) for moving existing scans or disabling updates.
+
+### Run the simulator from source
 
 Download the project using **Code → Download ZIP** and extract it, or clone the repository. In the project folder, run
 
@@ -27,7 +38,7 @@ Open [localhost:8080](http://localhost:8080). The simulator stores its settings 
 
 ### Connect your tree
 
-Install [Node.js](https://nodejs.org/) 22 or newer. On Windows, double-click **start-treemapper.bat**. On macOS or Linux, run `sh start-treemapper.sh`. If you already installed dependencies, use `npm start`.
+If you used the installer, open **TreeMapper**. For a source checkout, install [Node.js](https://nodejs.org/) 22 or newer. On Windows, double-click **start-treemapper.bat**. On macOS or Linux, run `sh start-treemapper.sh`. If you already installed dependencies, use `npm start`.
 
 1. **Connect.** Scan the QR code with a phone on the same Wi-Fi. Enter your WLED address and confirm the LED count.
 2. **Scan.** Keep the phone still for each view. Move around the tree between views or turn the stand. Video uploads also need FFmpeg on the computer.
@@ -95,7 +106,7 @@ Continuous handheld mapping is still an [offline experiment](lab/walk/README.md)
 
 ## Development
 
-Run `npm test` for the simulator and algorithm checks. Install FFmpeg and ffprobe to include the video test. Run `npm run build:studio` for the standalone demo. See [Contributing](CONTRIBUTING.md) for the test and review workflow.
+Run `npm test` for the simulator and algorithm checks. Install FFmpeg and ffprobe to include the video test. Run `npm run build:studio` for the standalone demo. See [Windows builds](windows/README.md#build-on-windows) for packaging and [Contributing](CONTRIBUTING.md) for the test and review workflow.
 
 ## Related projects
 

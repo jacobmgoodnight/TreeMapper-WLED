@@ -10,10 +10,11 @@ const VERT = `
   attribute vec3 color; attribute float size;
   varying vec3 vColor;
   uniform float uScale;
+  uniform float uSolid;
   void main() {
     vColor = color;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = size * uScale / -mv.z;
+    gl_PointSize = size * uScale * mix(1.75, 1.0, uSolid) / -mv.z;
     gl_Position = projectionMatrix * mv;
   }`;
 const FRAG = `
@@ -23,18 +24,19 @@ const FRAG = `
     vec2 d = gl_PointCoord - 0.5;
     float r = length(d) * 2.0;
     if (r > 1.0) discard;
-    float core = smoothstep(0.55, 0.15, r);
-    float glow = pow(1.0 - r, 2.0) * 0.6;
-    float a = mix(core + glow, 1.0 - smoothstep(0.75, 1.0, r), uSolid);
-    gl_FragColor = vec4(vColor * a, a);
+    float core = 1.0 - smoothstep(0.13, 0.24, r);
+    float glow = 0.64 * exp(-3.4 * r) * (1.0 - smoothstep(0.75, 1.0, r));
+    float a = mix(min(core + glow, 1.0), 1.0 - smoothstep(0.75, 1.0, r), uSolid);
+    vec3 c = mix(sqrt(max(vColor, vec3(0.0))) + vColor * core * 0.42, vColor, uSolid);
+    gl_FragColor = vec4(c, a);
   }`;
 
 export class TreeView {
   constructor(container) {
     this.container = container;
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-    this.renderer.setClearColor(0x020304);
+    this.renderer.setClearColor(0x000000, 0);
     container.append(this.renderer.domElement);
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.02, 100);
@@ -48,7 +50,7 @@ export class TreeView {
     this.viewerAngle = 0;
     this.selected = -1;
     this.editMode = false;
-    this.showUncertain = true;
+    this.showUncertain = false;
     this.gain = 1.6;
     this._last = performance.now();
     this._build();
@@ -131,8 +133,14 @@ export class TreeView {
   }
 
   _floor() {
+    const materials = new Set();
+    for (const item of this.floor.children) {
+      item.geometry.dispose();
+      materials.add(item.material);
+    }
+    for (const material of materials) material.dispose();
     this.floor.clear();
-    const mat = new THREE.LineBasicMaterial({ color: 0x1b2530 });
+    const mat = new THREE.LineBasicMaterial({ color: 0x2b485e });
     for (const r of [this.maxR, this.maxR * 0.5]) {
       const pts = [];
       for (let a = 0; a <= 64; a++) pts.push(new THREE.Vector3(Math.sin((a / 64) * Math.PI * 2) * r, 0, Math.cos((a / 64) * Math.PI * 2) * r));
@@ -144,10 +152,10 @@ export class TreeView {
   }
 
   resetCamera() {
-    const d = Math.max(this.heightM * 1.9, this.maxR * 5);
+    const d = Math.max(this.heightM * 2.05, this.maxR * 5);
     const a = (this.viewerAngle * Math.PI) / 180;
     this.camera.position.set(Math.sin(a + 0.5) * d, this.heightM * 0.75, Math.cos(a + 0.5) * d);
-    this.controls.target.set(0, this.heightM * 0.48, 0);
+    this.controls.target.set(0, this.heightM * 0.44, 0);
     this.controls.update();
   }
 
@@ -156,7 +164,7 @@ export class TreeView {
     const a = (this.viewerAngle * Math.PI) / 180;
     const d = Math.max(this.heightM * 2.1, this.maxR * 5.5);
     this.camera.position.set(Math.sin(a) * d, Math.min(1.5, this.heightM * 0.8), Math.cos(a) * d);
-    this.controls.target.set(0, this.heightM * 0.48, 0);
+    this.controls.target.set(0, this.heightM * 0.44, 0);
     this.controls.update();
   }
 
@@ -169,7 +177,7 @@ export class TreeView {
   setViewerAngle(deg) {
     this.viewerAngle = deg;
     const a = (deg * Math.PI) / 180;
-    const d = this.maxR * 1.6 + 0.15;
+    const d = this.maxR * 1.18 + 0.06;
     this.viewer.position.set(Math.sin(a) * d, 0.02, Math.cos(a) * d);
     this.viewer.rotation.y = a;
   }
@@ -266,7 +274,8 @@ export class TreeView {
     const now = performance.now();
     const dt = Math.min(0.1, (now - this._last) / 1000);
     this._last = now;
-    this.controls.update();
+    if (document.hidden || !this.container.offsetParent) return;
+    this.controls.update(dt);
     if (this.sel.visible) this.sel.quaternion.copy(this.camera.quaternion);
     this.rings.visible = this.showUncertain && this.mode === 'colors';
     if (this.mode === 'colors' && this.colors && this.container.offsetParent !== null) {

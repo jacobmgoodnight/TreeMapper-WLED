@@ -141,6 +141,8 @@ dist
 /docs/wled-capabilities.md
 /docs/phase0-readonly-findings.md
 *.pem
+!windows/release.pem
+*.dpapi
 *.p12
 *.mobileprovision
 xcuserdata/

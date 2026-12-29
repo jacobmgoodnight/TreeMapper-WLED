@@ -39,7 +39,7 @@ function setPreview() {
     comp.render(dt, buf);
     return buf;
   };
-  setLabel(`Preview: "${scene?.name || ''}" rendered by the same engine that streams to the tree${S.pixels.meta.assumed ? ' — on the ASSUMED map (scan the tree for the real one)' : ''}`);
+  setLabel(`${scene?.name || 'Scene preview'} · ${S.pixels.pixels.length} LEDs · ${S.pixels.meta.assumed ? 'Sample shape' : 'Mapped tree'}`);
 }
 
 const pushLive = debounce(() => {
@@ -58,8 +58,11 @@ function renderTransport() {
   const e = status || {};
   const run = !!e.running;
   const hl = e.health || {};
+  const hint = document.querySelector('#scene-hint');
+  if (hint) hint.textContent = run ? 'Selecting a scene changes the lights. ' : 'Star a scene to add it to your playlist. ';
+  boxTransport.closest('.card').classList.toggle('streaming', run);
   boxTransport.replaceChildren(
-    S.pixels.meta.assumed ? h('div', { class: 'note warn' }, 'No scan yet: effects use an assumed shape, so "front" and "height" will not match the real tree.') : null,
+    S.pixels.meta.assumed && !S.simActive ? h('div', { class: 'note warn' }, 'Using a sample shape. Scan your tree to align the effects with your lights.') : null,
     e.error ? h('div', { class: 'note bad' }, e.error) : null,
     run && hl.message ? h('div', { class: 'note warn' }, hl.message) : null,
     run && e.notice ? h('div', { class: 'note' }, e.notice) : null,
@@ -70,12 +73,12 @@ function renderTransport() {
       h('div', { class: 'stat' }, h('b', {}, e.stats.fps), h('span', {}, `fps sent (${String(e.protocol).toUpperCase()})`)),
       h('div', { class: 'stat' }, h('b', {}, hl.wledFps ?? '—'), h('span', {}, 'fps shown by WLED')),
       h('div', { class: 'stat' }, h('b', { style: e.stats.limited ? 'color:var(--warn)' : '' }, `${(e.stats.mA / 1000).toFixed(2)} A`), h('span', {}, e.stats.limited ? `limited to ${Math.round(e.stats.scale * 100)}%` : 'estimated current')),
-      h('div', { class: 'stat' }, h('b', { style: hl.reachable === false ? 'color:var(--bad)' : '' }, hl.reachable === false ? 'lost' : hl.live ? 'live' : '…'), h('span', {}, 'WLED'))) : h('p', { class: 'small dim' }, 'Pick a scene below; it shows on the 3D tree first. Nothing reaches the real tree until you press Stream.'),
+      h('div', { class: 'stat' }, h('b', { style: hl.reachable === false ? 'color:var(--bad)' : '' }, hl.reachable === false ? 'lost' : hl.live ? 'live' : '…'), h('span', {}, 'WLED'))) : h('p', { class: 'small dim' }, 'Preview a scene below. Stream sends it to your lights.'),
     run && e.playlist ? h('p', { class: 'small' }, `Playlist running · now: ${e.sceneName}`) : null,
     h('div', { class: 'play-buttons' },
-      h('button', { class: 'btn', onclick: act(() => openWand()) }, '✨ Magic wand'),
-      h('button', { class: 'btn', onclick: act(() => openPaint({ onSaved: (d) => { data = d; renderScenes(); renderPlaylist(); } })) }, '🎨 Paint the tree'),
-      h('button', { class: 'btn', onclick: act(() => openPicture({ onSaved: (d) => { data = d; renderScenes(); renderPlaylist(); } })) }, '🖼 Your picture')));
+      h('button', { class: 'btn', onclick: act(() => openWand()) }, 'Magic wand'),
+      h('button', { class: 'btn', onclick: act(() => openPaint({ onSaved: (d) => { data = d; renderScenes(); renderPlaylist(); } })) }, 'Paint the tree'),
+      h('button', { class: 'btn', onclick: act(() => openPicture({ onSaved: (d) => { data = d; renderScenes(); renderPlaylist(); } })) }, 'Your picture')));
 }
 
 // ---------------- animated scene picker ----------------
@@ -116,7 +119,7 @@ function drawThumbs(now) {
     t.comp.setViewer(thumbV.angle);
     t.comp.render(dt, t.buf);
     const g = t.cv.getContext('2d');
-    g.fillStyle = '#07090c'; g.fillRect(0, 0, W, H);
+    g.clearRect(0, 0, W, H);
     for (const i of order) {
       const back = thumbV.vz[i] < -0.2; const k = back ? 0.5 : 1;
       const c = (q) => Math.round(255 * Math.max(0.07, Math.min(1, t.buf[i * 3 + q] * k)) ** 0.7);
@@ -239,8 +242,8 @@ function renderScenes() {
   const picked = data.scenes.find((s) => s.id === scene?.id);
   const recent = [...new Set([picked, ...data.scenes.filter((s) => inPlaylist(s.id)), ...data.scenes])].filter(Boolean).slice(0, 6);
   boxScenes.replaceChildren(
-    h('button', { class: 'btn primary block', onclick: openGallery }, 'Browse all ' + data.scenes.length + ' scenes'),
-    h('p', { class: 'small dim' }, 'Tap a scene to try it. Star it to add it to your playlist. ',
+    h('button', { class: 'btn browse', onclick: openGallery }, 'Browse all ' + data.scenes.length + ' scenes'),
+    h('p', { class: 'small dim' }, h('span', { id: 'scene-hint' }, status?.running ? 'Selecting a scene changes the lights. ' : 'Star a scene to add it to your playlist. '),
       h('a', { href: '/studio/', target: '_blank', rel: 'noopener', style: 'color:var(--info)' }, 'Open Studio demo')),
     h('div', { class: 'scenes visual' }, recent.map((s) => sceneTile(s, () => selectScene(s)))),
     quickControls(),
@@ -566,8 +569,8 @@ function renderPlaylist() {
 
 function render() {
   root.replaceChildren(
-    h('div', { class: 'card' }, h('h2', {}, 'Play on the tree'), boxTransport = h('div', {})),
-    h('div', { class: 'card' }, h('h2', {}, 'Scenes'), boxScenes = h('div', {})),
+    h('div', { class: 'card transport-card' }, h('h2', {}, 'Play on the tree'), boxTransport = h('div', {})),
+    h('div', { class: 'card scene-card' }, h('h2', {}, 'Scene library'), boxScenes = h('div', {})),
     h('div', { class: 'card' }, h('h2', {}, 'Scene playlist'), boxPlaylist = h('div', {})),
     h('div', { class: 'card' }, h('h2', {}, 'Record for WLED'), boxRec = h('div', {})),
     cardLayers = h('div', { class: `card ${editing ? '' : 'adv'}` }, h('h2', {}, 'Edit this scene'), boxLayers = h('div', {})),

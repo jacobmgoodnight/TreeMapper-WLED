@@ -152,6 +152,8 @@ export function createApp(ctx) {
   app.use(express.static(path.join(store.ROOT, 'public')));
 
   // ---------- config / status ----------
+  const { version } = JSON.parse(fs.readFileSync(path.join(store.ROOT, 'package.json'), 'utf8'));
+  app.get('/api/version', wrap(() => ({ version, desktop: ctx.desktop || null })));
   app.get('/api/config', wrap(() => ({ config: store.loadConfig(), forceSim: ctx.forceSim, simActive: !!ctx.sim })));
   app.post('/api/config', wrap(async (req) => {
     const cfg = store.patchConfig(req.body || {});

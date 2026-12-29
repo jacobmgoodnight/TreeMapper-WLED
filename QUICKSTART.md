@@ -7,16 +7,17 @@ with a tree whose lights run on **WLED** (an ESP32 or ESP8266 controller). Back 
 ## What you need
 
 - A computer that stays on while you use the 3D effects (Windows, Mac or Linux) on the same Wi-Fi as
-  the tree, with **Node.js 22 or newer** from <https://nodejs.org>.
+  the tree. The Windows installer includes Node.js. Source installs need [Node.js 22 or newer](https://nodejs.org/).
 - A phone, and something to hold it still: a tripod, or a phone clamp on a chair back.
 - A dark room for the scan (about 10 minutes for 4 sides).
 
 ## Start it
 
-- **Windows:** double-click `start-treemapper.bat`.
-- **Mac / Linux:** open a terminal in this folder and run `sh start-treemapper.sh`.
+- **Windows x64** — [Download TreeMapper](https://github.com/jacobmgoodnight/TreeMapper-WLED/releases/latest/download/TreeMapper-Windows-x64.exe) and run the installer. Reopen it from the Start menu. See [Windows setup](windows/README.md) for SmartScreen, updates and migrating an existing map.
+- **Windows from source** — Double-click `start-treemapper.bat`.
+- **Mac / Linux** — Open a terminal in the project folder and run `sh start-treemapper.sh`.
 
-The first start installs what it needs (a minute or two). Then a window shows an address like
+Keep the console open. It shows an address like
 `https://192.168.1.20:8443` and a QR code. Scan the QR code with your phone.
 
 The phone warns that the connection is not private. That is expected: the app made its own certificate

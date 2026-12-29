@@ -2,19 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#0b0d10">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080f19">
+  <link rel="icon" href="/studio/tree.svg">
+  <link rel="apple-touch-icon" href="/studio/icon-192.png">
   <title>TreeMapper</title>
   <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/studio-shell.css">
   <script type="importmap">
     { "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }
   </script>
 </head>
-<body>
+<body class="workspace">
   <header class="top">
-    <div class="brand">TreeMapper</div>
+    <div class="brand"><img src="/studio/tree.svg" width="33" height="33" alt="">TreeMapper</div>
     <button id="conn" class="pill" title="Connection">…</button>
     <span class="grow"></span>
+    <a class="studio-link" href="/studio/" target="_blank" rel="noopener">Studio</a>
     <button id="btn-native" class="btn small" title="Give the tree back to WLED: stop streaming and use no map">Normal</button>
     <button id="btn-night" class="btn small icon" title="Red night mode" aria-label="Night mode">☾</button>
   </header>
@@ -22,6 +26,7 @@
   <div id="view-wrap" class="view-wrap hidden">
     <div id="view3d"></div>
     <div class="view-tools">
+      <button id="v-orbit" class="chip" aria-pressed="false" title="Rotate the preview automatically">Orbit</button>
       <button id="v-viewer" class="chip" title="Look from the front of the tree">Front view</button>
       <button id="v-top" class="chip" title="Look down from above">Top</button>
       <button id="v-chain" class="chip adv" title="Draw the string from bulb to bulb">String</button>
@@ -49,12 +54,12 @@
     <div id="modebar" class="modebar"></div>
   </main>
 
-  <nav class="tabs" id="tabs">
-    <button data-tab="setup" class="active"><span>⚙</span>Connect</button>
-    <button data-tab="scan"><span>◉</span>Scan</button>
-    <button data-tab="map"><span>✦</span>Check</button>
-    <button data-tab="live"><span>▶</span>Play</button>
-    <button data-tab="wled"><span>▦</span>WLED</button>
+  <nav class="tabs" id="tabs" aria-label="TreeMapper tools">
+    <button data-tab="setup" class="active"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 8q10-9 20 0M5 12q7-6 14 0M9 16q3-3 6 0M12 20h.01"/></svg>Connect</button>
+    <button data-tab="scan"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V4h4m10 0h4v4m0 8v4h-4M7 20H3v-4M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/></svg>Scan</button>
+    <button data-tab="map"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7L12 2M3 7l9 5 9-5m-9 5v10"/></svg>Check</button>
+    <button data-tab="live"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4v16l13-8L7 4Z"/></svg>Play</button>
+    <button data-tab="wled"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg>WLED</button>
   </nav>
 
   <div id="toasts"></div>

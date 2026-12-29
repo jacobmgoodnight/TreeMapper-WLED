@@ -67,13 +67,28 @@ const ALIAS = { layouts: 'wled', show: 'wled' };
 const WITH_VIEW = new Set(['map', 'live', 'wled']);
 let page = 'setup';
 
+function setOrbit(enabled) {
+  S.view.controls.autoRotate = enabled;
+  $('#v-orbit').setAttribute('aria-pressed', String(enabled));
+  $('#v-orbit').classList.toggle('on', enabled);
+}
+
 export function go(tab) {
   tab = ALIAS[tab] || tab;
   if (!PAGES[tab]) return;
   for (const m of PAGES[page] || []) TABS[m]?.hide?.();
+  if (tab !== page) $('#main').scrollTop = 0;
   page = tab;
+  document.body.dataset.page = tab;
+  $('#v-orbit').hidden = tab !== 'live';
+  S.view.viewer.visible = tab === 'map';
+  if (tab !== 'live') setOrbit(false);
   S.tab = PAGES[tab][0];
-  for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('active', b.dataset.tab === tab);
+  for (const b of document.querySelectorAll('#tabs button')) {
+    b.classList.toggle('active', b.dataset.tab === tab);
+    if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  }
   for (const id of Object.keys(PAGES)) $(`#tab-${id}`).classList.toggle('hidden', id !== tab);
   $('#view-wrap').classList.toggle('hidden', !WITH_VIEW.has(tab));
   if (WITH_VIEW.has(tab)) S.view.resize();
@@ -101,7 +116,7 @@ function applyMode() {
 function guideStep() {
   const ui = S.config?.ui || {};
   if (!S.wled && !S.everConnected) return { n: 1, page: 'setup', text: 'Connect to your WLED: type its address (or tap Find on network), then Test connection.' };
-  if (!S.pixels || S.pixels.meta?.assumed) return { n: 2, page: 'scan', text: 'Scan the tree: phone on a tripod, room dark. The app lights one LED at a time and you photograph it from 4 sides.' };
+  if (!S.pixels || S.pixels.meta?.assumed) return { n: 2, page: 'scan', text: 'Keep the phone steady for each view. Move it between scans or turn the tree.' };
   if (!ui.checked) return { n: 3, page: 'map', text: 'Check the map: tap Facing test. The lit half should face where the phone stood for the first view.' };
   if (!ui.played) return { n: 4, page: 'live', text: 'Play: pick a scene and tap Stream to tree. To run effects with this computer off, see the WLED tab.' };
   return null;
@@ -222,11 +237,13 @@ async function boot() {
     toast('The tree is back to WLED\'s normal behaviour: no stream from this app, no map.', 'ok');
     refreshConn();
   }));
-  $('#v-viewer').addEventListener('click', () => S.view.viewFromViewer());
-  $('#v-top').addEventListener('click', () => S.view.viewFromTop());
+  $('#v-orbit').addEventListener('click', () => setOrbit(!S.view.controls.autoRotate));
+  S.view.controls.addEventListener('start', () => setOrbit(false));
+  $('#v-viewer').addEventListener('click', () => { setOrbit(false); S.view.viewFromViewer(); });
+  $('#v-top').addEventListener('click', () => { setOrbit(false); S.view.viewFromTop(); });
   $('#v-chain').addEventListener('click', (e) => { S.view.chain.visible = !S.view.chain.visible; e.currentTarget.classList.toggle('on', S.view.chain.visible); });
   $('#v-uncertain').addEventListener('click', (e) => { S.view.showUncertain = !S.view.showUncertain; e.currentTarget.classList.toggle('on', S.view.showUncertain); });
-  $('#v-uncertain').classList.add('on');
+  $('#v-uncertain').classList.toggle('on', S.view.showUncertain);
   $('#v-peek').addEventListener('click', () => setPeek(!S.peek));
 
   refreshConn();

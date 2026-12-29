@@ -169,6 +169,23 @@ function render() {
       h('p', { class: 'small' }, 'This page must be opened over https for the camera to work. The certificate is self-signed; accept the warning once, or install it: ', h('a', { href: '/treemapper-cert.crt', style: 'color:var(--info)' }, 'download certificate'), '.'),
       h('p', { class: 'small' }, 'Evening remote control: ', h('a', { href: '/remote.html', style: 'color:var(--info)' }, '/remote.html'))),
   );
+  const about = h('div', { class: 'card' }, h('h2', {}, 'About TreeMapper'));
+  root.append(about);
+  const refreshVersion = async () => {
+    const { version, desktop } = await get('/api/version');
+    const states = {
+      disabled: 'Automatic updates are disabled.',
+      offline: 'Unable to check for updates. The installed version will keep working.',
+      current: 'Up to date at the last check.',
+      ready: 'Version ' + desktop?.next + ' is ready. It will install the next time you close and reopen TreeMapper.',
+      checking: 'Checking GitHub for a newer release…',
+    };
+    about.replaceChildren(h('h2', {}, 'TreeMapper ' + version),
+      h('p', { class: 'small' }, desktop ? states[desktop.updates] : 'Running from source. Updates are manual.'),
+      h('a', { href: 'https://github.com/jacobmgoodnight/TreeMapper-WLED/releases/latest', target: '_blank', rel: 'noopener' }, 'Release notes and Windows installer'));
+    if (desktop?.updates === 'checking' && about.isConnected) setTimeout(() => refreshVersion().catch(() => {}), 5000);
+  };
+  refreshVersion().catch(() => about.remove());
   refreshCaps().catch(() => {});
   refreshPresets().catch((e) => presetsBox.replaceChildren(h('p', { class: 'dim small' }, e.message)));
 }
