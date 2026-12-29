@@ -20,7 +20,7 @@ The terminal prints `https://<lan-ip>:8443` and a QR code. Scan it with the phon
 
 ## TreeMapper Studio
 
-[Open the online demo](https://jacobmgoodnight.github.io/treemapper-studio/) to browse 40 scenes on a simulated 480-LED tree. Drag to rotate, adjust speed, size and sparkle, then use **Share** to copy a design link. Anyone with the link can see the design. Studio remembers the last design in this browser. The hosted app can be installed from a supported browser and used offline after it finishes caching on the first visit.
+[Open the online demo](https://jacobmgoodnight.github.io/TreeMapper-WLED/) to browse 40 scenes on a simulated 480-LED tree. Drag to rotate, adjust speed, size and sparkle, then use **Share** to copy a design link. Anyone with the link can see the design. Studio remembers the last design in this browser. The hosted app can be installed from a supported browser and used offline after it finishes caching on the first visit.
 
 ### Bring a design home
 
@@ -37,7 +37,7 @@ GitHub Pages serves the simulator. The public link contains the built-in scene I
 
 Run `npm test` and `npm run build:studio`. The standalone website is in `dist/studio/`. Only the files listed in [the build script](../scripts/build-studio.js) and the generated offline worker belong in the web bundle. Never publish the parent `dist/` folder or your local data.
 
-Maintainers with write access to the [public demo repository](https://github.com/jacobmgoodnight/treemapper-studio) can run `npm run publish:studio` after reviewing the build. This command uses Git and the authenticated GitHub CLI to publish a separate commit of static files. GitHub Pages deploys from the public repository's main branch. Close old Studio tabs and reopen after the next release to activate a downloaded update.
+The [Checks workflow](../.github/workflows/checks.yml) deploys Studio from this repository after both Node.js test jobs pass on `main`. Only `dist/studio/` goes to GitHub Pages. Pull requests run tests without publishing. To republish, run **Actions → Checks → Run workflow** on `main`. Close old Studio tabs and reopen to activate a downloaded update.
 
 ## Try the simulator
 

@@ -2,16 +2,16 @@
 
 **Turn a string of Christmas lights into a 3D display.** Scan your tree with a phone, check where each LED landed, then send waves, spirals, paintings and animations through the branches.
 
-[**Download for Windows x64**](https://github.com/jacobmgoodnight/TreeMapper-WLED/releases/latest/download/TreeMapper-Windows-x64.exe) · [**Try the live demo**](https://jacobmgoodnight.github.io/treemapper-studio/) · [Quick start](QUICKSTART.md) · [Full guide](docs/GUIDE.md) · [iPhone scanner](ios/README.md) · [Troubleshooting](docs/GUIDE.md#troubleshooting)
+[**Download for Windows x64**](https://github.com/jacobmgoodnight/TreeMapper-WLED/releases/latest/download/TreeMapper-Windows-x64.exe) · [**Try the live demo**](https://jacobmgoodnight.github.io/TreeMapper-WLED/) · [Quick start](QUICKSTART.md) · [Full guide](docs/GUIDE.md) · [iPhone scanner](ios/README.md) · [Troubleshooting](docs/GUIDE.md#troubleshooting)
 
-[![TreeMapper Studio with a glowing tree, scene library and animation controls](docs/images/studio.png)](https://jacobmgoodnight.github.io/treemapper-studio/)
+[![TreeMapper Studio with a glowing tree, scene library and animation controls](docs/images/studio.png)](https://jacobmgoodnight.github.io/TreeMapper-WLED/)
 
 ## Choose how to start
 
 | Goal | What you need | First step |
 | --- | --- | --- |
 | Install the full app on Windows | A 64-bit Windows PC | [Download the installer](https://github.com/jacobmgoodnight/TreeMapper-WLED/releases/latest/download/TreeMapper-Windows-x64.exe) and run it. Node.js is included. |
-| Play with the effects | A browser | [Open Studio](https://jacobmgoodnight.github.io/treemapper-studio/) and try any of 40 scenes. |
+| Play with the effects | A browser | [Open Studio](https://jacobmgoodnight.github.io/TreeMapper-WLED/) and try any of 40 scenes. |
 | Try the full scanning workflow | A computer with Node.js 22 or newer | Run the simulator below. It includes a virtual camera and controller. |
 | Map real lights | Addressable LEDs on WLED, a phone with a steady support and a computer on the same trusted network | Follow the [quick start](QUICKSTART.md). |
 

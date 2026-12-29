@@ -33,3 +33,28 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build:studio
+      - name: Package Studio for GitHub Pages
+        if: github.repository == 'jacobmgoodnight/TreeMapper-WLED' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && matrix.node == 24
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/studio
+
+  deploy:
+    name: Publish Studio
+    needs: test
+    if: github.repository == 'jacobmgoodnight/TreeMapper-WLED' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy tested simulator
+        id: deployment
+        uses: actions/deploy-pages@v5

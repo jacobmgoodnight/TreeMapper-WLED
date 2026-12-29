@@ -103,7 +103,7 @@ $('#spin').onclick = () => { tree.orbit = !tree.orbit; $('#spin').setAttribute('
 $('#front').onclick = () => { if (tree.orbit) $('#spin').click(); tree.front(); };
 $('#share').onclick = async () => {
   const code = encodeRecipe(recipe);
-  const url = 'https://jacobmgoodnight.github.io/treemapper-studio/#mix=' + code;
+  const url = 'https://jacobmgoodnight.github.io/TreeMapper-WLED/#mix=' + code;
   try { await navigator.clipboard.writeText(url); notify('Design link copied'); }
   catch { info('Share design', 'Copy the link to open this design on a device with access to Studio.', url); }
 };

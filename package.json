@@ -7,7 +7,6 @@
   "scripts": {
     "build:windows": "node scripts/build-windows.js",
     "build:studio": "node scripts/build-studio.js",
-    "publish:studio": "node scripts/publish-studio.js",
     "start": "node server/index.js",
     "sim": "node server/index.js --sim",
     "dev": "node server/index.js --sim --http",
