@@ -33,6 +33,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build:studio
+      - name: Include the two public README videos outside the offline cache
+        if: matrix.node == 24
+        run: |
+          mkdir -p dist/studio/videos
+          cp docs/videos/red-green-sweep.mp4 docs/videos/rainbow-waves.mp4 dist/studio/videos/
       - name: Package Studio for GitHub Pages
         if: github.repository == 'jacobmgoodnight/TreeMapper-WLED' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && matrix.node == 24
         uses: actions/upload-pages-artifact@v5

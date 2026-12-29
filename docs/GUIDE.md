@@ -35,7 +35,7 @@ GitHub Pages serves the simulator. The public link contains the built-in scene I
 
 ### Publishing Studio updates
 
-Run `npm test` and `npm run build:studio`. The standalone website is in `dist/studio/`. Only the files listed in [the build script](../scripts/build-studio.js) and the generated offline worker belong in the web bundle. Never publish the parent `dist/` folder or your local data.
+Run `npm test` and `npm run build:studio`. The standalone website is in `dist/studio/`. The [build script](../scripts/build-studio.js) lists the files in the offline app. After the build, GitHub Actions adds the two public README videos by name under `videos/`. They load only when opened. Never publish the parent `dist/` folder or your local data.
 
 The [Checks workflow](../.github/workflows/checks.yml) deploys Studio from this repository after both Node.js test jobs pass on `main`. Only `dist/studio/` goes to GitHub Pages. Pull requests run tests without publishing. To republish, run **Actions → Checks → Run workflow** on `main`. Close old Studio tabs and reopen to activate a downloaded update.
 

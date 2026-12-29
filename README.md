@@ -4,7 +4,24 @@
 
 [**Download for Windows x64**](https://github.com/jacobmgoodnight/TreeMapper-WLED/releases/latest/download/TreeMapper-Windows-x64.exe) · [**Try the live demo**](https://jacobmgoodnight.github.io/TreeMapper-WLED/) · [Quick start](QUICKSTART.md) · [Full guide](docs/GUIDE.md) · [iPhone scanner](ios/README.md) · [Troubleshooting](docs/GUIDE.md#troubleshooting)
 
-[![TreeMapper Studio with a glowing tree, scene library and animation controls](docs/images/studio.png)](https://jacobmgoodnight.github.io/TreeMapper-WLED/)
+## See it on a real tree
+
+Watch red and green sweep across the branches, then follow the rainbow bands from the base to the tip. Select either preview to play the full video in 1080p.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://jacobmgoodnight.github.io/TreeMapper-WLED/videos/red-green-sweep.mp4"><img src="docs/videos/red-green-sweep.webp" width="288" alt="Red and green lights sweep from one side of the tree to the other"></a>
+      <br>
+      <a href="https://jacobmgoodnight.github.io/TreeMapper-WLED/videos/red-green-sweep.mp4"><strong>▶ Red and green sweep</strong></a> · 4.8 s
+    </td>
+    <td align="center" width="50%">
+      <a href="https://jacobmgoodnight.github.io/TreeMapper-WLED/videos/rainbow-waves.mp4"><img src="docs/videos/rainbow-waves.webp" width="288" alt="Bands of rainbow light move up the same tree"></a>
+      <br>
+      <a href="https://jacobmgoodnight.github.io/TreeMapper-WLED/videos/rainbow-waves.mp4"><strong>▶ Rainbow waves</strong></a> · 3.7 s
+    </td>
+  </tr>
+</table>
 
 ## Choose how to start
 
@@ -14,6 +31,8 @@
 | Play with the effects | A browser | [Open Studio](https://jacobmgoodnight.github.io/TreeMapper-WLED/) and try any of 40 scenes. |
 | Try the full scanning workflow | A computer with Node.js 22 or newer | Run the simulator below. It includes a virtual camera and controller. |
 | Map real lights | Addressable LEDs on WLED, a phone with a steady support and a computer on the same trusted network | Follow the [quick start](QUICKSTART.md). |
+
+[![TreeMapper Studio with a glowing tree, scene library and animation controls](docs/images/studio.png)](https://jacobmgoodnight.github.io/TreeMapper-WLED/)
 
 ### Install on Windows
 
