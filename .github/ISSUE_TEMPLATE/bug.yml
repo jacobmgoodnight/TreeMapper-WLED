@@ -1,0 +1,30 @@
+name: Bug report
+description: Report a problem with scanning, effects, Studio or a controller.
+body:
+  - type: markdown
+    attributes:
+      value: Keep your network details, private photos, settings, keys and backup files out of public issues.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened?
+      description: Include the steps to reproduce, what you expected and what you saw.
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where did this happen?
+      options:
+        - Local simulator
+        - Local app with WLED
+        - Online Studio
+        - iPhone scanner
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Setup
+      description: Include the OS, browser, Node.js version and, if relevant, WLED version and LED count.

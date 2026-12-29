@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Angle ring</title>
+  <style>
+    :root { --fg: #111; --bg: #fff; --dim: #666; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 16px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 12px 0; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--dim); }
+    select, input { font-size: 16px; padding: 8px; min-height: 44px; border: 1px solid #bbb; border-radius: 8px; }
+    button { font-size: 16px; padding: 10px 16px; min-height: 44px; border-radius: 8px; border: 1px solid #333; background: #111; color: #fff; }
+    ol { padding-left: 20px; }
+    svg { display: block; margin: 8px auto; }
+    .arrow { margin-top: 24px; }
+    @media print {
+      .controls, .help, button { display: none !important; }
+      main { padding: 0; }
+      .arrow { page-break-before: always; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Angle ring for scanning</h1>
+  <div class="help">
+    <p>Print at 100% (no "fit to page"), cut out the ring and tape it to the floor under the tree stand, or
+      tape it around the top of the pot. Print the arrow too and tape it to the floor pointing at the ring,
+      on the camera's side.</p>
+    <ol>
+      <li>Before view 1, turn the tree so mark <b>1</b> is at the arrow.</li>
+      <li>For each next view, turn the tree until the next number is at the arrow. Marks are numbered in
+        the direction the app expects (Setup: "the side facing the camera moves to the camera's right").</li>
+      <li>Can't turn the tree? Leave the ring on the floor and carry the tripod round to each mark instead,
+        same distance from the tree each time.</li>
+    </ol>
+  </div>
+  <div class="controls">
+    <label>Views <select id="views"><option>3</option><option selected>4</option><option>6</option></select></label>
+    <label>Ring diameter (cm) <input id="dia" type="number" min="10" max="19" value="18"></label>
+    <label>Direction <select id="turn"><option value="right" selected>front moves to camera's right</option><option value="left">front moves to camera's left</option></select></label>
+    <button onclick="print()">Print</button>
+  </div>
+  <svg id="ring"></svg>
+  <div class="arrow"><svg id="arrow"></svg></div>
+</main>
+<script>
+  const q = new URLSearchParams(location.search);
+  const $ = (id) => document.getElementById(id);
+  if (q.get('views')) $('views').value = q.get('views');
+  if (q.get('turn')) $('turn').value = q.get('turn');
+  function draw() {
+    const views = +$('views').value;
+    const dcm = Math.max(10, Math.min(19, +$('dia').value || 18));
+    const turn = $('turn').value;
+    const R = 50; // viewBox units; the svg is sized in cm so it prints true to size
+    const ring = $('ring');
+    ring.setAttribute('viewBox', '-55 -55 110 110');
+    ring.setAttribute('width', `${dcm}cm`); ring.setAttribute('height', `${dcm}cm`);
+    let s = `<circle r="${R}" fill="none" stroke="#111" stroke-width="0.6"/><circle r="${R * 0.62}" fill="none" stroke="#111" stroke-width="0.4" stroke-dasharray="1.5 1.5"/>`;
+    for (let d = 0; d < 360; d += 10) {
+      const a = (d * Math.PI) / 180; const len = d % 30 === 0 ? 5 : 2.5;
+      s += `<line x1="${Math.sin(a) * R}" y1="${-Math.cos(a) * R}" x2="${Math.sin(a) * (R - len)}" y2="${-Math.cos(a) * (R - len)}" stroke="#111" stroke-width="0.4"/>`;
+    }
+    // Seen from above, the camera is at the bottom of the page looking up, so its right is the page's
+    // right. The side facing the camera (bottom) moving to the right is an anticlockwise turn seen from
+    // above; the mark that arrives at the bottom next therefore starts on the left (west). Angles here
+    // are clockwise from the top: mark k sits at 180 + k*step for "right", 180 - k*step for "left".
+    const sign = turn === 'right' ? 1 : -1;
+    for (let k = 0; k < views; k++) {
+      const deg = 180 + sign * (k * 360) / views;
+      const a = (deg * Math.PI) / 180;
+      const x = Math.sin(a); const y = -Math.cos(a);
+      s += `<line x1="${x * (R - 9)}" y1="${y * (R - 9)}" x2="${x * (R + 3)}" y2="${y * (R + 3)}" stroke="#c00" stroke-width="1.4"/>`;
+      s += `<circle cx="${x * (R - 15)}" cy="${y * (R - 15)}" r="5" fill="#c00"/><text x="${x * (R - 15)}" y="${y * (R - 15) + 2.4}" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">${k + 1}</text>`;
+    }
+    s += `<text y="2" text-anchor="middle" font-size="4" fill="#666">TreeMapper · ${views} views · ${360 / views}° apart</text>`;
+    s += `<text y="8" text-anchor="middle" font-size="3.2" fill="#666">cut along the outer circle</text>`;
+    ring.innerHTML = s;
+    const ar = $('arrow');
+    ar.setAttribute('viewBox', '0 0 60 30'); ar.setAttribute('width', '8cm'); ar.setAttribute('height', '4cm');
+    ar.innerHTML = '<polygon points="30,2 44,16 35,16 35,28 25,28 25,16 16,16" fill="#111"/><text x="30" y="24" text-anchor="middle" font-size="3" fill="#fff">to the tree</text>';
+  }
+  for (const id of ['views', 'dia', 'turn']) $(id).addEventListener('input', draw);
+  draw();
+</script>
+</body>
+</html>

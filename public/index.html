@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b0d10">
+  <title>TreeMapper</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="importmap">
+    { "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">TreeMapper</div>
+    <button id="conn" class="pill" title="Connection">…</button>
+    <span class="grow"></span>
+    <button id="btn-native" class="btn small" title="Give the tree back to WLED: stop streaming and use no map">Normal</button>
+    <button id="btn-night" class="btn small icon" title="Red night mode" aria-label="Night mode">☾</button>
+  </header>
+
+  <div id="view-wrap" class="view-wrap hidden">
+    <div id="view3d"></div>
+    <div class="view-tools">
+      <button id="v-viewer" class="chip" title="Look from the front of the tree">Front view</button>
+      <button id="v-top" class="chip" title="Look down from above">Top</button>
+      <button id="v-chain" class="chip adv" title="Draw the string from bulb to bulb">String</button>
+      <button id="v-uncertain" class="chip adv" title="Mark bulbs whose position was estimated">Uncertain</button>
+      <button id="v-peek" class="chip adv" title="Show what WLED itself is rendering right now">Peek WLED</button>
+    </div>
+    <div id="view-label" class="view-label"></div>
+  </div>
+
+  <main id="main">
+    <div id="guide" class="guide hidden"></div>
+    <section id="tab-setup" class="tab"></section>
+    <section id="tab-scan" class="tab hidden"></section>
+    <section id="tab-map" class="tab hidden"></section>
+    <section id="tab-live" class="tab hidden"></section>
+    <section id="tab-wled" class="tab hidden">
+      <div class="card">
+        <h2>Effects without this computer</h2>
+        <p class="small">WLED can run effects on its own. Two steps: put your tree's maps on WLED, then make WLED presets that use them. WLED's own effects then run up the tree, round it or along a spiral, even when this computer is off.</p>
+        <p class="small dim">The 3D effects on the Play tab need this computer running; WLED can only run its own effects.</p>
+      </div>
+      <div id="tab-layouts"></div>
+      <div id="tab-show"></div>
+    </section>
+    <div id="modebar" class="modebar"></div>
+  </main>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="setup" class="active"><span>⚙</span>Connect</button>
+    <button data-tab="scan"><span>◉</span>Scan</button>
+    <button data-tab="map"><span>✦</span>Check</button>
+    <button data-tab="live"><span>▶</span>Play</button>
+    <button data-tab="wled"><span>▦</span>WLED</button>
+  </nav>
+
+  <div id="toasts"></div>
+  <div id="modal" class="modal hidden"></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

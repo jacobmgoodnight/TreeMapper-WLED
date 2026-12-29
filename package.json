@@ -1,0 +1,24 @@
+{
+  "name": "treemapper",
+  "version": "1.0.0",
+  "description": "Map WS2811 pixels on a Christmas tree with a phone camera and drive WLED with layouts, preset shows and a realtime effect engine.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build:studio": "node scripts/build-studio.js",
+    "publish:studio": "node scripts/publish-studio.js",
+    "start": "node server/index.js",
+    "sim": "node server/index.js --sim",
+    "dev": "node server/index.js --sim --http",
+    "test": "node --test test/*.test.js",
+    "phase0": "node server/cli-phase0.js",
+    "presets": "node server/cli-presets.js"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode-terminal": "^0.12.0",
+    "selfsigned": "^2.4.1",
+    "three": "^0.170.0"
+  }
+}

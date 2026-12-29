@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b0d10">
+  <title>Tree remote</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <style>
+    main { padding-bottom: 40px; }
+    .big { min-height: 72px; font-size: 19px; }
+    .scenes .btn { min-height: 76px; font-size: 16px; }
+    #state { font-size: 15px; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">Tree remote</div>
+    <span id="state" class="pill">…</span>
+    <span class="grow"></span>
+    <a class="btn small" href="/#live" style="text-decoration:none">Editor</a>
+    <button id="night" class="btn small icon" aria-label="Night mode">☾</button>
+  </header>
+  <main>
+    <div class="tab">
+      <div class="btns">
+        <button id="stop" class="btn danger big">■ Stop — back to WLED</button>
+        <button id="playlist" class="btn big">▶ Playlist</button>
+      </div>
+      <div class="card">
+        <div class="row"><label>Brightness</label><div class="ctl"><input id="bri" type="range" min="0.02" max="1" step="0.01"><span id="briv" class="val"></span></div></div>
+        <div class="row"><label>Front of the tree</label><div class="ctl"><input id="ang" type="range" min="0" max="359" step="1"><span id="angv" class="val"></span></div></div>
+      </div>
+      <div id="scenes" class="scenes"></div>
+      <div class="card" style="margin-top:12px">
+        <h2>WLED's own looks</h2>
+        <div id="presets" class="scenes"></div>
+        <p class="small dim">These stop the realtime stream and load a WLED preset in native string order.</p>
+      </div>
+      <p id="msg" class="small dim"></p>
+    </div>
+  </main>
+  <div id="toasts"></div>
+  <div id="modal" class="modal hidden"></div>
+  <script type="module">
+    import { $, h, get, post, toast, act, debounce } from '/js/ui.js';
+
+    let status = null; let data = null;
+    const cfg = (await get('/api/config')).config;
+    document.body.classList.toggle('night', !!cfg.ui.night);
+    $('#night').onclick = () => { const n = !document.body.classList.contains('night'); document.body.classList.toggle('night', n); post('/api/config', { ui: { night: n } }).catch(() => {}); };
+
+    const setting = debounce((patch) => post('/api/engine/settings', patch).catch((e) => toast(e.message, 'bad')), 80);
+    const bri = $('#bri'); const ang = $('#ang');
+    bri.value = cfg.engine.brightness; ang.value = cfg.engine.viewerAngle || 0;
+    const labels = () => { $('#briv').textContent = `${Math.round(bri.value * 100)}%`; $('#angv').textContent = `${ang.value}°`; };
+    labels();
+    bri.oninput = () => { labels(); setting({ brightness: +bri.value }); };
+    ang.oninput = () => { labels(); setting({ viewerAngle: +ang.value }); };
+
+    function draw() {
+      const run = status?.running;
+      const st = $('#state');
+      st.textContent = run ? (status.health?.reachable === false ? 'stream lost — retrying' : `streaming · ${status.sceneName || ''}`) : 'WLED in control';
+      st.className = `pill ${run ? (status.health?.reachable === false ? 'bad' : 'ok') : ''}`;
+      $('#playlist').textContent = status?.playlist ? '❚❚ Playlist on' : '▶ Playlist';
+      $('#playlist').classList.toggle('primary', !!status?.playlist);
+      $('#msg').textContent = status?.error || (run && status.stats.limited ? `Power limiter active (${Math.round(status.stats.scale * 100)}%).` : '');
+      $('#scenes').replaceChildren(...(data?.scenes || []).map((s) => h('button', {
+        class: `btn scene ${run && status.sceneId === s.id ? 'on' : ''}`,
+        onclick: act(async () => {
+          if (run) { await post('/api/engine/scene', { sceneId: s.id, fade: 1.5, playlist: false }); } else { await post('/api/engine/start', { sceneId: s.id }); }
+          await refresh();
+        }),
+      }, s.name)));
+    }
+
+    async function refresh() {
+      try { [status, data] = await Promise.all([get('/api/engine/status'), get('/api/scenes')]); draw(); } catch (e) { $('#state').textContent = 'server offline'; $('#state').className = 'pill bad'; }
+    }
+
+    $('#stop').onclick = act(async () => { await post('/api/native'); toast('Stopped. WLED has the tree back.', 'ok', 2500); await refresh(); });
+    $('#playlist').onclick = act(async () => {
+      if (status?.playlist) await post('/api/engine/playlist', { on: false });
+      else if (!data.playlist.items?.length) { toast('The playlist is empty. Add scenes to it in the editor (Live tab).', 'warn'); return; } else await post('/api/engine/start', { playlist: true, sceneId: data.playlist.items[0].sceneId });
+      await refresh();
+    });
+
+    try {
+      const shows = await get('/api/shows');
+      $('#presets').replaceChildren(...shows.devicePresets.slice(0, 24).map((p) => h('button', { class: 'btn scene', onclick: act(async () => { await post('/api/native', { preset: p.id }); toast(`Preset ${p.id} loaded.`, 'ok', 2000); await refresh(); }) }, p.name, h('div', { class: 'small dim' }, `preset ${p.id}${p.playlist ? ' · playlist' : ''}`))));
+    } catch (e) { $('#presets').replaceChildren(h('p', { class: 'dim small' }, e.message)); }
+
+    await refresh();
+    setInterval(() => { if (!document.hidden) refresh(); }, 2500);
+  </script>
+</body>
+</html>
